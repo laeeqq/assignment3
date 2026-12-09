@@ -50,7 +50,7 @@ app.get("/api/paintings", (req, resp) => {
 
 //get painting by id
 app.get("/api/painting/:id",(req,resp)=>{
-    const matches = paintings.find(painting =>painting.paintingID == req.params.id);
+    const match = paintings.find(painting =>painting.paintingID == req.params.id);
 
     if (match) {
         resp.json(match);
@@ -103,8 +103,46 @@ app.get("/api/painting/year/:min/:max", (req, resp) => {
     }
 });
 
+//get paintings whose title contains the text
+app.get("/api/painting/title/:text", (req, resp) => {
+    const text = req.params.text.toLowerCase();
+    const matches = paintings.filter(painting => painting.title.toLowerCase().includes(text));
+
+    if (matches.length > 0) {
+        resp.json(matches);
+    } else {
+        resp.json({ message: "no paintings found with title containing " + req.params.text });
+    }
+});
+
+//get artists from a country born between two years
+app.get("/api/artists/year/:country/:min/:max", (req, resp) => {
+    const country = req.params.country.toLowerCase();
+    const min = Number(req.params.min);
+    const max = Number(req.params.max);
+
+    if (min > max) {
+        resp.json({ message: "min year has to be less than max year" });
+        return;
+    }
+
+    const matches = artists.filter(artist =>
+        artist.Nationality.toLowerCase() === country &&
+        artist.YearOfBirth >= min &&
+        artist.YearOfBirth <= max);
+
+    if (matches.length > 0) {
+        resp.json(matches);
+    } else {
+        resp.json({ message: "no artists from " + req.params.country + " born between " + min + " and " + max });
+    }
+});
+
+
+
 
 //start server
-app.listen(8080, () => {
-    console.log("listening for requests on port 8080");
+const port = process.env.PORT || 8080;
+app.listen(port, () => {
+    console.log("listening for requests on port " + port);
 });
